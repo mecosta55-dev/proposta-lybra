@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Proposta — Helton Costa × Lybra Seguros</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:           #ffffff;
+  --surface:      #f8f8f8;
+  --border:       #d4d4d4;
+  --border-light: #ebebeb;
+  --blue:         #1B45C8;
+  --blue-dim:     rgba(27,69,200,.07);
+  --dark:         #2b2b2b;
+  --body:         #2b2b2b;
+  --muted:        #b3b3b3;
+  --r: 10px;
+  --gap: clamp(16px, 3vw, 32px);
+  --pad-x: clamp(24px, 6vw, 80px);
+  --pad-y: clamp(32px, 5vh, 64px);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+body { background: var(--bg); font-family: 'Inter', sans-serif; color: var(--dark); -webkit-font-smoothing: antialiased; }
+
+.deck { width: 100vw; height: 100dvh; position: relative; overflow: hidden; }
+
+.slide {
+  position: absolute; inset: 0; background: var(--bg);
+  padding: var(--pad-y) var(--pad-x);
+  display: none; flex-direction: column; gap: var(--gap);
+  opacity: 0; transform: translateX(32px);
+  transition: opacity .3s ease, transform .3s ease;
+}
+.slide.active  { display: flex; opacity: 1; transform: translateX(0); }
+.slide.exit    { display: flex; opacity: 0; transform: translateX(-32px); }
+
+.nav {
+  position: fixed; bottom: clamp(16px,3vh,28px); left: 50%;
+  transform: translateX(-50%);
+  display: flex; align-items: center; gap: 12px; z-index: 200;
+}
+.nav-btn {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: var(--bg); border: 1px solid var(--border); color: var(--muted);
+  font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+  transition: all .2s; -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 1px 4px rgba(0,0,0,.08);
+}
+.nav-btn:hover, .nav-btn:active { background: var(--blue); color: #fff; border-color: var(--blue); }
+.dots { display: flex; gap: 5px; align-items: center; }
+.dot { width: 5px; height: 5px; border-radius: 50%; background: var(--border); cursor: pointer; transition: all .25s; -webkit-tap-highlight-color: transparent; }
+.dot.active { background: var(--blue); width: 18px; border-radius: 3px; }
+.slide-counter { position: fixed; top: clamp(14px,2vh,22px); right: var(--pad-x); font-size: 11px; font-weight: 500; letter-spacing: .15em; color: var(--muted); z-index: 200; }
+
+.label { display: inline-flex; align-items: center; gap: 8px; font-size: 10px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--blue); margin-bottom: 4px; }
+.label::before { content: ''; display: block; width: 20px; height: 2px; background: var(--blue); border-radius: 2px; flex-shrink: 0; }
+
+.h-xl { font-family: 'Bebas Neue', sans-serif; font-size: clamp(56px,9vw,110px); line-height: .93; letter-spacing: .02em; color: var(--dark); }
+.h-lg { font-family: 'Bebas Neue', sans-serif; font-size: clamp(38px,6vw,72px); line-height: .95; letter-spacing: .02em; color: var(--dark); }
+.h-md { font-size: clamp(22px,3.5vw,36px); font-weight: 800; line-height: 1.1; letter-spacing: -.02em; color: var(--dark); }
+.body-text { font-size: clamp(13px,1.5vw,15px); font-weight: 400; line-height: 1.75; color: var(--body); }
+
+.t-blue { color: var(--blue); }
+.t-dark { color: var(--dark); }
+.t-muted { color: var(--muted); }
+
+.card { background: var(--surface); border: 1px solid var(--border-light); border-radius: var(--r); padding: clamp(16px,2.5vw,28px); }
+.card-blue-top  { border-top: 2px solid var(--blue); }
+.card-blue-left { border-left: 3px solid var(--blue); }
+
+.list { display: flex; flex-direction: column; gap: 10px; }
+.list li { display: flex; align-items: flex-start; gap: 10px; font-size: clamp(12px,1.4vw,14px); color: var(--body); list-style: none; }
+.list li::before { content: ''; width: 5px; height: 5px; background: var(--blue); border-radius: 50%; flex-shrink: 0; margin-top: 6px; }
+.list.dim li { color: var(--muted); }
+.list.dim li::before { background: var(--muted); }
+
+.divider { height: 1px; background: var(--border-light); width: 100%; }
+
+.badge { display: inline-block; padding: 4px 10px; border-radius: 4px; background: var(--blue-dim); border: 1px solid rgba(27,69,200,.15); font-size: 10px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--blue); }
+
+/* Animations */
+@keyframes animIn { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes animInLeft { from { opacity: 0; transform: translateX(-22px); } to { opacity: 1; transform: translateX(0); } }
+[data-anim] { opacity: 0; }
+
+/* S1 */
+#s1 { justify-content: space-between; }
+#s1 .s1-top { flex: 1; display: flex; flex-direction: column; justify-content: center; }
+#s1 .accent-bar { position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--blue); }
+#s1 .bottom-row { display: flex; justify-content: space-between; align-items: flex-end; }
+
+/* S2 */
+#s2 { flex-direction: row; align-items: center; gap: clamp(32px,5vw,64px); }
+#s2 .left  { flex: 0 0 36%; }
+#s2 .right { flex: 1; display: flex; flex-direction: column; gap: 12px; }
+
+/* S3 */
+#s3 .cols { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; flex: 1; margin-top: 8px; }
+#s3 .col-label { font-size: 10px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--dark); margin-bottom: 14px; display: block; }
+
+/* S4 */
+#s4 { align-items: center; justify-content: center; }
+.cycle-wrap { width: 100%; max-width: 680px; display: flex; flex-direction: column; }
+.cycle-row { display: grid; grid-template-columns: 1fr 28px 1fr; align-items: center; gap: 8px; }
+.cycle-box { border: 1px solid var(--border); border-radius: 40px; padding: clamp(8px,1.2vh,12px) clamp(14px,2vw,20px); font-size: clamp(10px,1.2vw,12px); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--body); text-align: center; background: var(--bg); }
+.cycle-box.hi { border-color: var(--blue); color: var(--blue); background: var(--blue-dim); }
+.cycle-arrow { color: var(--muted); font-size: 16px; text-align: center; }
+
+/* S5 */
+#s5 .scope-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; flex: 1; }
+
+/* S6 */
+#s6 .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; flex: 1; }
+#s6 .kpi-label { font-size: 10px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--dark); margin-bottom: 12px; display: block; }
+
+/* S7 */
+#s7 { flex-direction: row; align-items: center; gap: clamp(32px,5vw,72px); }
+#s7 .left { flex: 0 0 42%; }
+#s7 .right { flex: 1; }
+.price-row { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--border-light); }
+.price-row.total { border-bottom: none; border-top: 1px solid var(--blue); margin-top: 4px; padding-top: 16px; }
+
+/* S8 */
+#s8 { justify-content: center; gap: 28px; }
+#s8 .plans { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; width: 100%; }
+#s8 .plan { border-radius: var(--r); padding: clamp(24px,3.5vw,40px); display: flex; flex-direction: column; gap: 16px; }
+#s8 .plan-essential { background: var(--surface); border: 1px solid var(--border-light); }
+#s8 .plan-full { background: var(--blue); }
+#s8 .plan-tag { font-size: 10px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
+#s8 .plan-price { font-family: 'Bebas Neue', sans-serif; font-size: clamp(56px,8vw,96px); letter-spacing: .02em; line-height: 1; }
+#s8 .plan-period { font-size: 11px; font-weight: 500; letter-spacing: .15em; text-transform: uppercase; }
+#s8 .plan-divider { height: 1px; width: 100%; }
+@media (max-width: 768px) { #s8 .plans { grid-template-columns: 1fr; } }
+
+/* S9 */
+#s9 { justify-content: space-between; }
+#s9 .accent-bar { position: absolute; bottom: 0; left: 0; right: 0; height: 3px; background: var(--blue); }
+#s9 .content { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 24px; }
+.steps { display: flex; gap: clamp(16px,3vw,48px); flex-wrap: wrap; align-items: flex-start; }
+.step { display: flex; align-items: center; gap: 12px; }
+.step-num { font-family: 'Bebas Neue', sans-serif; font-size: clamp(28px,3.5vw,42px); color: var(--blue); line-height: 1; }
+.step-text { font-size: clamp(11px,1.3vw,13px); font-weight: 500; color: var(--body); }
+.contact-card { background: var(--surface); border: 1px solid var(--border-light); border-radius: var(--r); padding: 16px 24px; display: inline-flex; flex-direction: column; gap: 4px; align-self: flex-start; position: relative; z-index: 1; }
+
+/* Mobile */
+@media (max-width: 768px) {
+  .slide { padding: 28px 20px 72px; gap: 16px; }
+  #s2, #s7 { flex-direction: column; align-items: flex-start; justify-content: center; }
+  #s2 .left, #s7 .left, #s2 .right, #s7 .right { flex: none; width: 100%; }
+  #s3 .cols, #s5 .scope-cols, #s6 .kpi-grid { grid-template-columns: 1fr; gap: 10px; }
+  .steps { flex-direction: column; gap: 12px; }
+  #s9 .contact-card { align-self: stretch; }
+}
+@media (max-width: 480px) { .cycle-row { grid-template-columns: 1fr 20px 1fr; } }
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+  <div class="slide-counter" id="counter">01 / 09</div>
+
+  <!-- S1 — CAPA -->
+  <div class="slide active" id="s1">
+    <div class="accent-bar"></div>
+    <div class="s1-top">
+      <div class="label" data-anim style="margin-bottom:24px;">Proposta comercial · 2025</div>
+      <div class="h-xl" data-anim style="margin-bottom:12px;">HELTON<br><span class="t-blue">COSTA</span></div>
+      <p data-anim style="font-size:clamp(14px,1.8vw,18px); font-weight:500; color:var(--muted); margin-top:8px;">Estratégia, Performance e Automação</p>
+    </div>
+    <div class="bottom-row" data-anim>
+      <div style="width:40px; height:2px; background:var(--border);"></div>
+      <p style="font-size:11px; font-weight:500; letter-spacing:.15em; text-transform:uppercase; color:var(--muted);">Lybra Seguros</p>
+    </div>
+  </div>
+
+  <!-- S2 — POTENCIALIZA -->
+  <div class="slide" id="s2">
+    <div class="left" data-anim data-anim-type="left">
+      <div class="label" style="margin-bottom:20px;">Impacto</div>
+      <div class="h-lg">COMO ESSE<br>TRABALHO<br><span class="t-blue">POTENCIALIZA</span><br>A LYBRA?</div>
+    </div>
+    <div class="right">
+      <div class="card card-blue-top" data-anim>
+        <p style="font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--dark);margin-bottom:8px;">Aquisição qualificada</p>
+        <p class="body-text">Campanhas segmentadas para profissionais de saúde que realmente precisam de RC Profissional — menos desperdício, mais consultas agendadas.</p>
+      </div>
+      <div class="card card-blue-top" data-anim>
+        <p style="font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--dark);margin-bottom:8px;">Pipeline estruturado</p>
+        <p class="body-text">Do clique ao lead qualificado, cada etapa do funil automatizada e acompanhada para que nenhuma oportunidade se perca no caminho.</p>
+      </div>
+      <div class="card card-blue-top" data-anim>
+        <p style="font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--dark);margin-bottom:8px;">Inteligência contínua</p>
+        <p class="body-text">Dados, testes e otimizações diárias que acumulam aprendizado e reduzem o custo por aquisição a cada semana.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- S3 — ENTREGAS -->
+  <div class="slide" id="s3">
+    <div data-anim>
+      <div class="label">Escopo de entrega</div>
+      <div class="h-md" style="margin-top:4px;">O que <span class="t-blue">entrego</span></div>
+    </div>
+    <div class="cols">
+      <div class="card" data-anim>
+        <span class="col-label">Tráfego Pago</span>
+        <ul class="list">
+          <li>Estratégia e planejamento de campanhas</li>
+          <li>Criação e configuração nos canais</li>
+          <li>Segmentação por profissão e perfil</li>
+          <li>Otimização contínua de campanhas</li>
+          <li>Atualização diária de performance</li>
+        </ul>
+      </div>
+      <div class="card" data-anim>
+        <span class="col-label">Criativos para Anúncio</span>
+        <ul class="list">
+          <li>Edição de vídeos para anúncio</li>
+          <li>Criação de artes estáticas</li>
+          <li>Roteiro e briefing de criativo</li>
+          <li>Testes A/B de formatos e mensagens</li>
+        </ul>
+      </div>
+      <div class="card" data-anim>
+        <span class="col-label">Automação e CRM</span>
+        <ul class="list">
+          <li>Implementação de automações do funil</li>
+          <li>Integração lead → CRM</li>
+          <li>Operacionalização do CRM</li>
+          <li>Gestão de pipeline e estágios</li>
+          <li>Relatório mensal de performance</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- S4 — PROBLEMA -->
+  <div class="slide" id="s4">
+    <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;flex:1;gap:clamp(28px,4vh,48px);">
+      <div style="text-align:center;" data-anim>
+        <div class="label" style="justify-content:center; margin-bottom:8px;">O gargalo real</div>
+        <p class="h-md">O problema <span class="t-blue">não está no orçamento.</span></p>
+      </div>
+      <div data-anim>
+        <div class="cycle-wrap">
+          <div class="cycle-row">
+            <div class="cycle-box hi">Campanha no ar</div>
+            <div class="cycle-arrow">→</div>
+            <div class="cycle-box">Lead sem qualificação</div>
+          </div>
+          <div class="cycle-row" style="justify-items:center;">
+            <div style="justify-self:end;width:1px;height:28px;background:var(--border-light);"></div>
+            <div></div>
+            <div style="justify-self:start;width:1px;height:28px;background:var(--border-light);"></div>
+          </div>
+          <div class="cycle-row">
+            <div class="cycle-box">CRM desatualizado</div>
+            <div class="cycle-arrow">←</div>
+            <div class="cycle-box hi">Sem nutrição</div>
+          </div>
+          <div class="cycle-row" style="justify-items:center;">
+            <div style="justify-self:end;width:1px;height:28px;background:var(--border-light);"></div>
+            <div></div>
+            <div style="justify-self:start;width:1px;height:28px;background:var(--border-light);"></div>
+          </div>
+          <div class="cycle-row">
+            <div class="cycle-box hi">Criativo sem teste</div>
+            <div class="cycle-arrow">→</div>
+            <div class="cycle-box">Oportunidade perdida</div>
+          </div>
+        </div>
+      </div>
+      <p style="text-align:center;font-size:clamp(11px,1.3vw,13px);color:var(--muted);font-style:italic;" data-anim>
+        Cada lead sem acompanhamento é verba desperdiçada e receita que ficou na mesa.
+      </p>
+    </div>
+  </div>
+
+  <!-- S5 — ESCOPO -->
+  <div class="slide" id="s5">
+    <div data-anim>
+      <div class="label">Escopo do projeto</div>
+      <div class="h-md" style="margin-top:4px;">O que está <span class="t-blue">dentro</span> e fora</div>
+    </div>
+    <div class="scope-cols">
+      <div class="card card-blue-top" data-anim>
+        <p style="font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--dark);margin-bottom:14px;">✦ Dentro do escopo</p>
+        <ul class="list">
+          <li>Planejamento estratégico de campanhas</li>
+          <li>Gestão de campanhas pagas (Meta e Google Ads)</li>
+          <li>Segmentação para profissionais de saúde</li>
+          <li>Edição de vídeos para anúncio</li>
+          <li>Criação de artes estáticas para anúncio</li>
+          <li>Automações do funil de tráfego pago</li>
+          <li>Operacionalização do CRM (pipeline e follow-ups)</li>
+          <li>Atualização diária de performance</li>
+          <li>Relatório mensal · reunião de alinhamento</li>
+        </ul>
+      </div>
+      <div class="card" data-anim>
+        <p style="font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;">✕ Fora do escopo</p>
+        <ul class="list dim">
+          <li>Criação e manutenção de landing pages</li>
+          <li>Automações de WhatsApp e Instagram fora do funil de tráfego pago</li>
+          <li>Produção de conteúdo orgânico</li>
+          <li>Gestão de redes sociais</li>
+        </ul>
+        <div class="divider" style="margin:20px 0;"></div>
+        <p style="font-size:12px;color:var(--muted);font-style:italic;line-height:1.6;">Alterações de escopo serão reavaliadas e alinhadas previamente.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- S6 — KPIs -->
+  <div class="slide" id="s6">
+    <div data-anim>
+      <div class="label">Métricas</div>
+      <div class="h-md" style="margin-top:4px;">O que <span class="t-blue">medimos</span> em cada ação</div>
+    </div>
+    <div class="kpi-grid">
+      <div class="card card-blue-top" data-anim>
+        <span class="kpi-label">Tráfego Pago</span>
+        <ul class="list">
+          <li>CPL · Custo por Lead</li>
+          <li>CTR e alcance qualificado</li>
+          <li>Frequência de impacto</li>
+          <li>ROAS por campanha</li>
+        </ul>
+      </div>
+      <div class="card card-blue-top" data-anim>
+        <span class="kpi-label">Criativo</span>
+        <ul class="list">
+          <li>CTR por formato e variação</li>
+          <li>Taxa de retenção do vídeo</li>
+          <li>Custo por clique por criativo</li>
+        </ul>
+      </div>
+      <div class="card card-blue-top" data-anim>
+        <span class="kpi-label">Funil de Conversão</span>
+        <ul class="list">
+          <li>Taxa de conversão da LP</li>
+          <li>Custo por consulta agendada</li>
+          <li>Taxa de qualificação de lead</li>
+        </ul>
+      </div>
+      <div class="card card-blue-top" data-anim>
+        <span class="kpi-label">CRM e Pipeline</span>
+        <ul class="list">
+          <li>Leads ativos no pipeline</li>
+          <li>Taxa de conversão consulta → venda</li>
+          <li>Tempo médio de fechamento</li>
+        </ul>
+      </div>
+    </div>
+    <p style="font-size:12px;color:var(--muted);font-style:italic;" data-anim>O KPI principal de cada ação é definido antes de qualquer campanha ir ao ar.</p>
+  </div>
+
+  <!-- S7 — ÂNCORA -->
+  <div class="slide" id="s7">
+    <div class="left" data-anim data-anim-type="left">
+      <div class="label" style="margin-bottom:20px;">Referência de mercado</div>
+      <div class="h-lg">QUANTO CUSTARIA<br>MONTAR ISSO<br><span class="t-blue">INTERNAMENTE?</span></div>
+    </div>
+    <div class="right">
+      <div class="price-row" data-anim>
+        <span class="body-text">Gestor de Tráfego Pleno</span>
+        <span style="font-weight:700;font-size:clamp(14px,1.6vw,16px);color:var(--dark);">R$3.500</span>
+      </div>
+      <div class="price-row" data-anim>
+        <span class="body-text">Designer de Criativos (vídeo e estático)</span>
+        <span style="font-weight:700;font-size:clamp(14px,1.6vw,16px);color:var(--dark);">R$3.000</span>
+      </div>
+      <div class="price-row" data-anim>
+        <span class="body-text">Analista de CRM e Automação</span>
+        <span style="font-weight:700;font-size:clamp(14px,1.6vw,16px);color:var(--dark);">R$2.500</span>
+      </div>
+      <div class="price-row total" data-anim>
+        <span style="font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--blue);">Total interno</span>
+        <span style="font-weight:800;font-size:clamp(18px,2.5vw,24px);color:var(--dark);">R$9.000+<span style="font-size:12px;font-weight:400;color:var(--muted);">/mês</span></span>
+      </div>
+      <p style="font-size:12px;color:var(--muted);font-style:italic;margin-top:12px;" data-anim>Sem contar encargos, tempo de gestão e curva de aprendizado.</p>
+    </div>
+  </div>
+
+  <!-- S8 — INVESTIMENTO -->
+  <div class="slide" id="s8">
+    <div data-anim>
+      <div class="label">Investimento</div>
+      <div class="h-md" style="margin-top:4px;">Escolha o plano <span class="t-blue">ideal para você</span></div>
+    </div>
+
+    <div class="plans">
+      <!-- Plano Essencial -->
+      <div class="plan plan-essential" data-anim>
+        <div>
+          <p class="plan-tag" style="color:var(--blue);">Plano Essencial</p>
+          <p style="font-size:12px;color:var(--muted);margin-top:4px;">Estratégia de CRM incluída</p>
+        </div>
+        <div class="plan-price t-blue">R$2.500</div>
+        <p class="plan-period t-muted">por mês · mín. 3 meses</p>
+        <div class="plan-divider" style="background:var(--border-light);"></div>
+        <ul class="list">
+          <li>Gestão de campanhas · Meta e Google Ads</li>
+          <li>Edição de vídeos para anúncio</li>
+          <li>Criação de artes estáticas</li>
+          <li>Automações do funil de tráfego pago</li>
+          <li>Estratégia de CRM (entrega documental)</li>
+          <li>Atualização diária · relatório mensal</li>
+        </ul>
+      </div>
+
+      <!-- Plano Completo -->
+      <div class="plan plan-full" data-anim>
+        <div>
+          <p class="plan-tag" style="color:rgba(255,255,255,.7);">Plano Completo</p>
+          <p style="font-size:12px;color:rgba(255,255,255,.5);margin-top:4px;">Com operacionalização do CRM</p>
+        </div>
+        <div class="plan-price" style="color:#ffffff;">R$3.200</div>
+        <p class="plan-period" style="color:rgba(255,255,255,.6);">por mês · mín. 3 meses</p>
+        <div class="plan-divider" style="background:rgba(255,255,255,.2);"></div>
+        <ul class="list">
+          <li style="color:rgba(255,255,255,.85);">Tudo do Plano Essencial</li>
+          <li style="color:rgba(255,255,255,.85);">Operacionalização completa do CRM</li>
+          <li style="color:rgba(255,255,255,.85);">Gestão de pipeline e estágios</li>
+          <li style="color:rgba(255,255,255,.85);">Follow-ups automatizados</li>
+          <li style="color:rgba(255,255,255,.85);">Reunião mensal de alinhamento</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- S9 — FECHAMENTO -->
+  <div class="slide" id="s9">
+    <div class="accent-bar"></div>
+    <div class="content">
+      <div class="label" data-anim style="margin-bottom:20px;">Próximos passos</div>
+      <div class="h-xl" data-anim style="margin-bottom:20px;">PERFORMANCE COM<br><span class="t-blue">VISÃO DE NEGÓCIO.</span></div>
+      <div class="divider" data-anim style="max-width:540px;margin-bottom:24px;"></div>
+      <div class="steps" data-anim>
+        <div class="step"><span class="step-num">01</span><span class="step-text">Alinhamento final da proposta</span></div>
+        <div class="step"><span class="step-num">02</span><span class="step-text">Assinatura do contrato</span></div>
+        <div class="step"><span class="step-num">03</span><span class="step-text">Kick-off e diagnóstico</span></div>
+      </div>
+    </div>
+    <div class="contact-card" data-anim>
+      <p style="font-size:10px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--blue);margin-bottom:6px;">Contato</p>
+      <p style="font-weight:700;font-size:clamp(14px,1.6vw,16px);color:var(--dark);">Helton Costa</p>
+      <p style="font-size:13px;color:var(--muted);margin-top:2px;">mecosta55@gmail.com</p>
+    </div>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn" id="prev">&#8592;</button>
+  <div class="dots" id="dots"></div>
+  <button class="nav-btn" id="next">&#8594;</button>
+</div>
+
+<script>
+(function () {
+  const slides = document.querySelectorAll('.slide');
+  const dotsEl = document.getElementById('dots');
+  const counter = document.getElementById('counter');
+  const total = slides.length;
+  let cur = 0, busy = false;
+
+  slides.forEach((_, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.addEventListener('click', () => goTo(i));
+    dotsEl.appendChild(d);
+  });
+
+  function pad(n) { return String(n).padStart(2,'0'); }
+
+  function animateIn(el) {
+    const items = el.querySelectorAll('[data-anim]');
+    items.forEach((item, i) => {
+      item.style.animation = 'none';
+      void item.offsetWidth;
+      const type = item.dataset.animType || 'up';
+      const kf = type === 'left' ? 'animInLeft' : 'animIn';
+      item.style.animation = `${kf} 0.55s cubic-bezier(0.22,1,0.36,1) ${i*80}ms both`;
+    });
+  }
+
+  function animateOut(el) {
+    el.querySelectorAll('[data-anim]').forEach(item => { item.style.animation = 'none'; item.style.opacity = '0'; });
+  }
+
+  function goTo(next) {
+    if (next === cur || busy) return;
+    busy = true;
+    animateOut(slides[cur]);
+    slides[cur].classList.add('exit');
+    setTimeout(() => {
+      slides[cur].classList.remove('active','exit');
+      cur = next;
+      slides[cur].classList.add('active');
+      animateIn(slides[cur]);
+      document.querySelectorAll('.dot').forEach((d,i) => d.classList.toggle('active', i === cur));
+      counter.textContent = pad(cur+1) + ' / ' + pad(total);
+      setTimeout(() => { busy = false; }, 500);
+    }, 200);
+  }
+
+  function next() { goTo((cur+1) % total); }
+  function prev() { goTo((cur-1+total) % total); }
+
+  document.getElementById('next').addEventListener('click', next);
+  document.getElementById('prev').addEventListener('click', prev);
+  document.addEventListener('keydown', e => {
+    if (e.key==='ArrowRight'||e.key==='ArrowDown') next();
+    if (e.key==='ArrowLeft'||e.key==='ArrowUp') prev();
+  });
+
+  let tx = 0;
+  document.getElementById('deck').addEventListener('touchstart', e => { tx = e.touches[0].clientX; }, {passive:true});
+  document.getElementById('deck').addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 50) dx < 0 ? next() : prev();
+  }, {passive:true});
+
+  animateIn(slides[0]);
+})();
+</script>
+</body>
+</html>
